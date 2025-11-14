@@ -8,8 +8,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root123
       MYSQL_DATABASE: aioffer
-      MYSQL_USER: aioffer
-      MYSQL_PASSWORD: aioffer123
+      MYSQL_USER: root
+      MYSQL_PASSWORD: 123456
     ports:
       - "3306:3306"
     volumes:
