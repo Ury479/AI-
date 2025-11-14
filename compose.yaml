@@ -1,10 +1,50 @@
+version: "3.9"
+
 services:
   mysql:
-    image: 'mysql:latest'
+    image: mysql:8.0
+    container_name: ai-offer-mysql
+    restart: always
     environment:
-      - 'MYSQL_DATABASE=mydatabase'
-      - 'MYSQL_PASSWORD=secret'
-      - 'MYSQL_ROOT_PASSWORD=verysecret'
-      - 'MYSQL_USER=myuser'
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: aioffer
+      MYSQL_USER: aioffer
+      MYSQL_PASSWORD: aioffer123
     ports:
-      - '3306'
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: [
+      "--character-set-server=utf8mb4",
+      "--collation-server=utf8mb4_unicode_ci"
+    ]
+
+  backend:
+    build: .
+    container_name: ai-offer-backend
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      # 根据你的 application.yml/application.properties 配置修改
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/aioffer?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: aioffer
+      SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # 如果你用 JWT/其他配置，也可以写在这里
+    expose:
+      - "8080"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ai-offer-nginx
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx:/etc/nginx/conf.d:ro
+
+volumes:
+  mysql_data:
